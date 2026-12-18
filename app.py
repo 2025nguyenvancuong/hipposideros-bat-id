@@ -10,6 +10,8 @@ import argparse
 import os
 from pathlib import Path
 
+os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
+
 import gradio as gr
 from PIL import Image
 
