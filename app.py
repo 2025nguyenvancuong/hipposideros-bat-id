@@ -87,8 +87,9 @@ with gr.Blocks(title="Nhận diện dơi Hipposideros") as demo:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--lan", action="store_true", help="Lang nghe 0.0.0.0 de may khac trong LAN truy cap")
+    ap.add_argument("--share", action="store_true", help="Tao link cong khai qua Gradio (*.gradio.live), het han sau ~72h")
     ap.add_argument("--port", type=int, default=7860)
     a = ap.parse_args()
-    on_spaces = bool(os.environ.get("SPACE_ID"))  # Hugging Face Spaces runtime
-    demo.launch(server_name="0.0.0.0" if (a.lan or on_spaces) else "127.0.0.1",
-                server_port=int(os.environ.get("PORT", a.port)))
+    on_cloud = bool(os.environ.get("SPACE_ID") or os.environ.get("RENDER"))  # HF Spaces / Render.com
+    demo.launch(server_name="0.0.0.0" if (a.lan or on_cloud) else "127.0.0.1",
+                server_port=int(os.environ.get("PORT", a.port)), share=a.share)
