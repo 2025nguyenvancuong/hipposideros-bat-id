@@ -1,0 +1,29 @@
+{
+  "classes": [
+    "armiger",
+    "gentillis",
+    "poutensis"
+  ],
+  "img": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "face_pad": 0.15,
+  "ear_pad": 0.1,
+  "face_max": 768,
+  "ear_height": 384,
+  "ear_max": 768,
+  "ear_square": true,
+  "t_high": 0.7,
+  "t_low": 0.5,
+  "backbone": "mobilenet_v3_large",
+  "face_zoom": 1.0,
+  "run": "cls_v4hr_3cls_mobilenet_v3_large_224_e40"
+}

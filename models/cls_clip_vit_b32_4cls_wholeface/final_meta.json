@@ -1,0 +1,27 @@
+{
+  "classes": [
+    "armiger",
+    "gentillis",
+    "poutensis",
+    "scutinares"
+  ],
+  "img": 224,
+  "mean": [
+    0.48145466,
+    0.4578275,
+    0.40821073
+  ],
+  "std": [
+    0.26862954,
+    0.26130258,
+    0.27577711
+  ],
+  "dual_branch": false,
+  "crop": "wholeface",
+  "wf_pad": 0.2,
+  "t_high": 0.75,
+  "t_low": 0.55,
+  "backbone": "clip_vit_b32",
+  "run": "wf_4cls_clip_vit_b32_224_image_20261119T143436",
+  "split_by": "image"
+}

@@ -1,0 +1,64 @@
+NHAN DIEN DOI HIPPOSIDEROS - GOI CHAY DOC LAP
+=============================================
+Co 9 model phan loai, chon trong app (o "Model"):
+
+  Model cu (kien truc 2 nhanh mat+tai rieng + gate, MobileNetV3 - bo du lieu 730 anh/75 ca the):
+  - 3 loai Large/Small (armiger, gentillis, poutensis), nguong chac chan 70%
+  - 4 loai Large/Small (armiger, gentillis, poutensis, scutinares), nguong chac chan 70%
+  - 5 loai Large/Small (armiger, gentillis, poutensis, cineraceus, scutinares), nguong chac chan 70%
+
+  Model moi (kien truc "toan bo mat" - 1 anh, khong can crop tai rieng; bo du lieu
+  moi hon 1095 anh/142 ca the; so sanh 3 backbone, xem TONG_KET_MODEL.md muc 7):
+  - 4 loai MobileNetV3-Large (armiger, gentillis, poutensis, scutinares), nguong chac chan 40%
+  - 4 loai VGG16-CBAM (tai lap kien truc Cao et al. 2024) (armiger, gentillis, poutensis, scutinares), nguong chac chan 40%
+  - 4 loai CLIP ViT-B/32 (armiger, gentillis, poutensis, scutinares), nguong chac chan 75%
+    * CLIP nang hon nhieu (~350 MB, cham hon), phu hop PC hon la Raspberry Pi.
+    * Chua co ban 5 loai (cineraceus) cho 3 backbone nay - xem TONG_KET_MODEL.md muc 7.
+
+Mac dinh: 4 loai Large, kien truc cu (armiger, gentillis, poutensis, scutinares).
+"Khong xac dinh" = co the la loai khac ngoai cac loai cua model.
+Model cu: YOLOv8n (tim mat/tai) + MobileNetV3 2 nhanh (mat + tai), dang ONNX, chi can CPU.
+Model moi: YOLOv8n (tim mat/tai, dung de khoanh vung "toan bo mat") + 1 trong 3 backbone
+(MobileNetV3-Large / VGG16-CBAM / CLIP ViT-B/32), dang ONNX, chi can CPU.
+Khong can PyTorch, khong can GPU, khong can Internet khi chay.
+
+YEU CAU
+- Python 3.10 - 3.13
+- Raspberry Pi: Raspberry Pi OS 64-bit (aarch64). Ban 32-bit KHONG cai duoc onnxruntime.
+- Lan cai dat dau can Internet (pip tai onnxruntime, numpy, pillow, gradio).
+
+RASPBERRY PI / LINUX
+  1. Copy ca thu muc bat_app sang Pi (USB, scp...)
+  2. cd bat_app
+  3. bash setup.sh          (tao .venv, cai thu vien, chay thu tren anh mau)
+  4. bash run.sh            (mo app)
+  5. Tren dien thoai / laptop cung mang: mo http://<IP-cua-Pi>:7860
+     Xem IP cua Pi: hostname -I
+
+WINDOWS
+  1. Nhay dup setup.bat (lan dau)
+  2. Nhay dup run.bat -> trinh duyet mo http://127.0.0.1:7860
+     (Muon may khac trong LAN truy cap: run.bat --lan)
+
+CHAY KHONG GIAO DIEN (do toc do, chay hang loat)
+  python bat_pipeline.py --list                          (xem cac model)
+  python bat_pipeline.py anh1.jpg anh2.jpg ...           (model mac dinh: 4 loai Large)
+  python bat_pipeline.py --model 3-small anh1.jpg ...    (chon model cu: 3/4/5 + large/small)
+  python bat_pipeline.py --model 4-vgg16_cbam anh1.jpg   (chon model moi theo backbone)
+  python bat_pipeline.py --model 4-clip_vit_b32 anh1.jpg
+  -> in ket qua va thoi gian tung buoc (detect / crop / classify)
+
+BANG SO SANH KET QUA CAC MODEL VA CACH CHON MODEL: xem TONG_KET_MODEL.md
+
+DOC KET QUA (nguong cua tung model nam trong models/cls_*/final_meta.json)
+  >= t_high (thuong 70%) : ten loai (chac chan)
+  t_low - t_high         : "Co the la ..." -> can chuyen gia xac nhan
+  < t_low (50%)          : "Khong xac dinh" -> co the la loai khac
+  Khong thay mat -> chup lai gan hon, thay ro la mui
+  Chi thay mat (khong thay tai) -> van phan loai, dung head chi-mat
+
+LUU Y
+- Chup can mat, thay ro la mui; co tai cang tot.
+- Tu dien thoai qua LAN (http) nut "webcam" trong app co the bi trinh duyet chan;
+  hay dung nut Upload -> chon "Chup anh" cua dien thoai.
+- Nguong phan loai: models/cls_*/final_meta.json (t_high, t_low); nguong detect: bat_pipeline.py (DET_CONF).
